@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GoSuccess\Byteplant\Tests\Unit\Http;
 
+use GoSuccess\Byteplant\ClientOptions;
 use GoSuccess\Byteplant\Exception\TransportException;
 use GoSuccess\Byteplant\Http\CurlHttpClient;
 use GoSuccess\Byteplant\Http\Method;
@@ -14,6 +15,7 @@ use GoSuccess\Byteplant\Tests\Support\LocalServer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystemFamily;
 use PHPUnit\Framework\TestCase;
+use ReflectionClassConstant;
 use SensitiveParameterValue;
 
 /**
@@ -121,6 +123,17 @@ final class CurlHttpClientTest extends TestCase
         $this->expectException(TransportException::class);
 
         $this->send(new Request(Method::Get, $this->uri('/sleep/2000'), timeout: 0.3));
+    }
+
+    /**
+     * Without a total limit, the stall guard is the only limit; no data arrives
+     * while a verification runs. Waiting for it here would take minutes.
+     */
+    public function testTheStallGuardOutlastsTheLongestVerification(): void
+    {
+        $seconds = new ReflectionClassConstant(CurlHttpClient::class, 'STALL_SECONDS')->getValue();
+
+        self::assertGreaterThan(ClientOptions::MAX_VALIDATION_TIMEOUT, $seconds);
     }
 
     #[RequiresOperatingSystemFamily('Linux')]

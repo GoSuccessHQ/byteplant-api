@@ -36,7 +36,9 @@ final readonly class ClientOptions
      *                                     (the `Timeout` parameter, 5 to 300 seconds); null
      *                                     sends none, and Byteplant uses its default of 10.
      * @param float    $timeout            Maximum duration of a request in seconds; `0.0`
-     *                                     means no limit. It must exceed the validation
+     *                                     means no limit, except that the default
+     *                                     transport gives up a connection without any
+     *                                     data for 360 seconds. It must exceed the validation
      *                                     timeout, or the answer arrives after the request
      *                                     was given up.
      * @param float    $connectTimeout     Maximum duration of the connection phase in seconds.

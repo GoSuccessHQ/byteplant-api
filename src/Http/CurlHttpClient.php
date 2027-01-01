@@ -23,9 +23,10 @@ final class CurlHttpClient implements HttpClient
 {
     /**
      * Seconds a request without a total time limit may stall (below 1 byte/s)
-     * before it is aborted.
+     * before it is aborted. No data arrives while a verification runs, so this
+     * exceeds the longest validation timeout.
      */
-    private const int STALL_SECONDS = 60;
+    private const int STALL_SECONDS = ClientOptions::MAX_VALIDATION_TIMEOUT + 60;
 
     /**
      * Upper bound for a timeout in milliseconds (about 24 days), so converting
