@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace GoSuccess\Byteplant;
 
-use InvalidArgumentException;
+use GoSuccess\Byteplant\Exception\InvalidArgumentException;
 
 /**
  * Immutable transport, retry and validation settings.

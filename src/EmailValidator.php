@@ -6,6 +6,7 @@ namespace GoSuccess\Byteplant;
 
 use GoSuccess\Byteplant\Exception\ApiException;
 use GoSuccess\Byteplant\Exception\AuthenticationException;
+use GoSuccess\Byteplant\Exception\InvalidArgumentException;
 use GoSuccess\Byteplant\Exception\RateLimitException;
 use GoSuccess\Byteplant\Exception\SerializationException;
 use GoSuccess\Byteplant\Exception\ServerException;
@@ -17,7 +18,6 @@ use GoSuccess\Byteplant\Http\Request;
 use GoSuccess\Byteplant\Http\Response;
 use GoSuccess\Byteplant\Result\ResultCode;
 use GoSuccess\Byteplant\Result\Verification;
-use InvalidArgumentException;
 use JsonException;
 use SensitiveParameter;
 

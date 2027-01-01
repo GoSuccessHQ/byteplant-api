@@ -8,6 +8,7 @@ use GoSuccess\Byteplant\ClientOptions;
 use GoSuccess\Byteplant\EmailValidator;
 use GoSuccess\Byteplant\Exception\ApiException;
 use GoSuccess\Byteplant\Exception\AuthenticationException;
+use GoSuccess\Byteplant\Exception\ByteplantException;
 use GoSuccess\Byteplant\Exception\RateLimitException;
 use GoSuccess\Byteplant\Exception\SerializationException;
 use GoSuccess\Byteplant\Exception\ServerException;
@@ -250,16 +251,20 @@ final class EmailValidatorTest extends TestCase
         try {
             new EmailValidator(self::KEY, httpClient: $http)->verify('  ');
             self::fail('Expected an InvalidArgumentException.');
-        } catch (InvalidArgumentException) {
+        } catch (InvalidArgumentException $e) {
+            self::assertInstanceOf(ByteplantException::class, $e);
             self::assertSame(0, $http->callCount());
         }
     }
 
     public function testAnEmptyKeyIsRefused(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-
-        new EmailValidator(' ', httpClient: new MockHttpClient());
+        try {
+            new EmailValidator(' ', httpClient: new MockHttpClient());
+            self::fail('Expected an InvalidArgumentException.');
+        } catch (InvalidArgumentException $e) {
+            self::assertInstanceOf(ByteplantException::class, $e);
+        }
     }
 
     public function testKeyAndAddressStayOutOfTracesAndDebugOutput(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GoSuccess\Byteplant\Tests\Unit;
 
 use GoSuccess\Byteplant\ClientOptions;
+use GoSuccess\Byteplant\Exception\ByteplantException;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,8 +57,11 @@ final class ClientOptionsTest extends TestCase
     #[DataProvider('invalid')]
     public function testRefusesInvalidValues(callable $create): void
     {
-        $this->expectException(InvalidArgumentException::class);
-
-        $create();
+        try {
+            $create();
+            self::fail('Expected an InvalidArgumentException.');
+        } catch (InvalidArgumentException $e) {
+            self::assertInstanceOf(ByteplantException::class, $e);
+        }
     }
 }

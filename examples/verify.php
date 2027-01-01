@@ -25,9 +25,8 @@ if (!is_string($key) || $key === '' || $address === '') {
     exit(1);
 }
 
-$validator = new EmailValidator($key, new ClientOptions(validationTimeout: 5, timeout: 8.0));
-
 try {
+    $validator = new EmailValidator($key, new ClientOptions(validationTimeout: 5, timeout: 8.0));
     $verification = $validator->verify($address);
 } catch (AuthenticationException) {
     fwrite(\STDERR, "The API key is invalid or the balance is depleted.\n");
