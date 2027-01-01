@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - Fixed: a verification could be sent twice, although retries were off, when the
   server closed a kept connection before answering. Every verification now uses
