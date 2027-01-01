@@ -109,7 +109,7 @@ Every exception implements `GoSuccess\Byteplant\Exception\ByteplantException`.
 | `ApiException` | any other HTTP error status; the base class of the three above, with `httpStatus`, `status`, `info` and `response` |
 | `SerializationException` | a successful answer that is not a JSON object with a numeric `status` (e.g. a proxy's HTML page) |
 | `TransportException` | network failure after the retries |
-| `InvalidArgumentException` | an empty key or address, or invalid `ClientOptions` |
+| `InvalidArgumentException` | an empty key or address, or invalid `ClientOptions`; extends PHP's `\InvalidArgumentException` |
 
 ## Configuration and custom transport
 

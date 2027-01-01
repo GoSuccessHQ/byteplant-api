@@ -8,6 +8,10 @@
 - Fixed: with `timeout: 0.0`, a verification running longer than 60 seconds was
   aborted. A connection without any data is now given up after 360 seconds, longer
   than any validation timeout (#2).
+- Fixed: an empty key or address and invalid options throw an
+  `InvalidArgumentException` that implements `ByteplantException`, as documented.
+  It extends PHP's `\InvalidArgumentException`, so existing handlers still
+  work (#3).
 
 ## 0.1.0
 
