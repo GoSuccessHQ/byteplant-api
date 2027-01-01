@@ -19,7 +19,8 @@ enum Method: string
 
     /**
      * Whether repeating the request has the same effect as sending it once;
-     * only such requests are retried after a server error or a lost connection.
+     * {@see CurlHttpClient} sends only such requests over a reused connection,
+     * because libcurl may repeat them there by itself.
      */
     public function isIdempotent(): bool
     {

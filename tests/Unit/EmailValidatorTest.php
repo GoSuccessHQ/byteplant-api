@@ -12,6 +12,7 @@ use GoSuccess\Byteplant\Exception\RateLimitException;
 use GoSuccess\Byteplant\Exception\SerializationException;
 use GoSuccess\Byteplant\Exception\ServerException;
 use GoSuccess\Byteplant\Exception\TransportException;
+use GoSuccess\Byteplant\Http\CurlHttpClient;
 use GoSuccess\Byteplant\Http\Method;
 use GoSuccess\Byteplant\Http\Response;
 use GoSuccess\Byteplant\Result\Category;
@@ -206,6 +207,40 @@ final class EmailValidatorTest extends TestCase
         $http = new MockHttpClient(new TransportException('down'));
         $this->expectException(TransportException::class);
         new EmailValidator(self::KEY, httpClient: $http)->verify('a@example.com');
+    }
+
+    /**
+     * @return iterable<string, array{bool, bool}>
+     */
+    public static function connectionUse(): iterable
+    {
+        yield 'one client' => [true, true];
+        yield 'one client without persistent connections' => [true, false];
+        yield 'a new client per verification' => [false, true];
+    }
+
+    /**
+     * libcurl repeats a request by itself when a reused connection is closed
+     * before the answer; a verification must not be charged twice that way.
+     */
+    #[DataProvider('connectionUse')]
+    public function testAVerificationIsSentOnceWhenTheServerClosesAKeptConnection(bool $sameClient, bool $persistent): void
+    {
+        $server = new LocalServer(keepAlive: true);
+        $create = static fn(): EmailValidator => new EmailValidator(
+            self::KEY,
+            new ClientOptions(baseUri: $server->baseUri),
+            new CurlHttpClient(persistentConnections: $persistent),
+        );
+        $first = $create();
+        $second = $sameClient ? $first : $create();
+
+        try {
+            self::assertSame('request 1', $first->verify('a@example.com')->details);
+            self::assertSame('request 2', $second->verify('b@example.com')->details);
+        } finally {
+            $server->stop();
+        }
     }
 
     public function testAnEmptyAddressIsRefusedBeforeARequest(): void

@@ -12,10 +12,12 @@ use SensitiveParameter;
 /**
  * Default {@see HttpClient} built on PHP's cURL extension.
  *
- * Has no Composer dependencies; only requires `ext-curl`. One instance reuses a
- * single cURL handle, so connections stay alive across requests. On PHP 8.5+ it
- * additionally shares DNS, connection and TLS session caches across requests of
- * the same worker process through a persistent share handle.
+ * Has no Composer dependencies; only requires `ext-curl`. Connections stay alive
+ * across idempotent requests only: libcurl repeats a request by itself when a
+ * reused connection is closed before the answer, so every other request, such as
+ * a verification, gets a connection of its own and is sent once. On PHP 8.5+ DNS,
+ * connection and TLS session caches are shared across requests of the same worker
+ * process through a persistent share handle.
  */
 final class CurlHttpClient implements HttpClient
 {
@@ -109,6 +111,12 @@ final class CurlHttpClient implements HttpClient
             // No total limit, but never hang on a dead connection.
             $options[\CURLOPT_LOW_SPEED_LIMIT] = 1;
             $options[\CURLOPT_LOW_SPEED_TIME] = self::STALL_SECONDS;
+        }
+
+        if (!$request->method->isIdempotent()) {
+            // libcurl resends on its own only after a reused connection broke.
+            $options[\CURLOPT_FRESH_CONNECT] = true;
+            $options[\CURLOPT_FORBID_REUSE] = true;
         }
 
         $this->applyBody($request, $options);

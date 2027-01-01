@@ -7,7 +7,8 @@ namespace GoSuccess\Byteplant\Tests\Support;
 use RuntimeException;
 
 /**
- * Starts PHP's built-in web server with tests/Support/server.php as router.
+ * Starts PHP's built-in web server with tests/Support/server.php as router, or
+ * the raw keep-alive server of tests/Support/keep-alive-server.php.
  */
 final class LocalServer
 {
@@ -17,13 +18,15 @@ final class LocalServer
     /** @var non-empty-string */
     public readonly string $baseUri;
 
-    public function __construct()
+    public function __construct(bool $keepAlive = false)
     {
         $port = self::freePort();
         $this->baseUri = "http://127.0.0.1:{$port}";
 
         $process = proc_open(
-            [\PHP_BINARY, '-S', "127.0.0.1:{$port}", __DIR__ . '/server.php'],
+            $keepAlive
+                ? [\PHP_BINARY, __DIR__ . '/keep-alive-server.php', (string) $port]
+                : [\PHP_BINARY, '-S', "127.0.0.1:{$port}", __DIR__ . '/server.php'],
             [0 => ['pipe', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
             $pipes,
         );

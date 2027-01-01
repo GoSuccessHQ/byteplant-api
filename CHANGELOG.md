@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a verification could be sent twice, although retries were off, when the
+  server closed a kept connection before answering. Every verification now uses
+  a connection of its own (#1).
+
 ## 0.1.0
 
 - First release: real-time verification of one address (`EmailValidator::verify()`),
